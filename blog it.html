@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inkflow — A Creative Blog</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --ink: #0f0d0a;
+            --cream: #f7f4ee;
+            --warm: #e8e0d0;
+            --accent: #c94f2a;
+            --muted: #7a7062;
+            --card: #fff;
+            --nav-h: 68px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--ink);
+            overflow-x: hidden;
+        }
+
+        @keyframes slideDown {
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(32px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: rotate(0deg) translateY(0);
+            }
+
+            50% {
+                transform: rotate(0deg) translateY(-10px);
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.vis {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .d1 {
+            transition-delay: .1s;
+        }
+
+        .d2 {
+            transition-delay: .22s;
+        }
+
+        .d3 {
+            transition-delay: .36s;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 200;
+            height: var(--nav-h);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5vw;
+            background: rgba(247, 244, 238, .9);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(15, 13, 10, .08);
+            transform: translateY(-100%);
+            animation: slideDown .7s .2s cubic-bezier(.22, 1, .36, 1) forwards;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--ink);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: .83rem;
+            font-weight: 500;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--muted);
+            transition: color .2s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            right: 0;
+            height: 1.5px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform .25s;
+        }
+
+        .nav-links a:hover {
+            color: var(--ink);
+        }
+
+        .nav-links a:hover::after {
+            transform: scaleX(1);
+        }
+
+        .nav-cta {
+            font-size: .78rem;
+            font-weight: 500;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--cream);
+            background: var(--ink);
+            padding: .48rem 1.3rem;
+            border-radius: 2px;
+            transition: background .2s;
+        }
+
+        .nav-cta:hover {
+            background: var(--accent);
+        }
+
+        /* HERO */
+        #home {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: calc(var(--nav-h) + 4rem) 5vw 6rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse 55% 55% at 78% 50%, rgba(201, 79, 42, .09) 0%, transparent 70%), radial-gradient(ellipse 40% 60% at 12% 75%, rgba(42, 95, 201, .06) 0%, transparent 60%);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            max-width: 1100px;
+            width: 100%;
+            align-items: center;
+        }
+
+        .hero-text {
+            opacity: 0;
+            animation: fadeUp .9s .5s cubic-bezier(.22, 1, .36, 1) forwards;
+        }
+
+        .eyebrow {
+            font-size: .73rem;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+        }
+
+        h1.hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 5.5vw, 5rem);
+            line-height: 1.08;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+        }
+
+        h1.hero-title em {
+            font-style: italic;
+            color: var(--accent);
+        }
+
+        .hero-sub {
+            font-size: 1rem;
+            line-height: 1.75;
+            color: var(--muted);
+            max-width: 420px;
+            margin-bottom: 2.5rem;
+        }
+
+        .btns {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-p {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            font-size: .83rem;
+            font-weight: 500;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--cream);
+            background: var(--ink);
+            padding: .78rem 2rem;
+            border-radius: 2px;
+            transition: background .2s, transform .15s;
+        }
+
+        .btn-p:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .btn-g {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            font-size: .83rem;
+            font-weight: 500;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--ink);
+            border: 1.5px solid currentColor;
+            padding: .78rem 2rem;
+            border-radius: 2px;
+            transition: color .2s, border-color .2s, transform .15s;
+        }
+
+        .btn-g:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .hero-visual {
+            opacity: 0;
+            animation: fadeIn 1.2s .9s ease forwards;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .stack {
+            position: relative;
+            width: 300px;
+            height: 360px;
+        }
+
+        .hc {
+            position: absolute;
+            width: 278px;
+            background: var(--card);
+            border: 1px solid rgba(15, 13, 10, .1);
+            border-radius: 4px;
+            padding: 1.4rem;
+            box-shadow: 0 6px 28px rgba(15, 13, 10, .09);
+            transition: transform .45s cubic-bezier(.22, 1, .36, 1);
+        }
+
+        .hc:nth-child(1) {
+            top: 0;
+            left: 20px;
+            transform: rotate(-4deg);
+            z-index: 1;
+        }
+
+        .hc:nth-child(2) {
+            top: 18px;
+            left: 2px;
+            transform: rotate(2deg);
+            z-index: 2;
+        }
+
+        .hc:nth-child(3) {
+            top: 36px;
+            left: 10px;
+            transform: rotate(0);
+            z-index: 3;
+            animation: float 4s 2s ease-in-out infinite;
+        }
+
+        .stack:hover .hc:nth-child(1) {
+            transform: rotate(-8deg) translateY(-14px);
+        }
+
+        .stack:hover .hc:nth-child(2) {
+            transform: rotate(4deg) translateY(-6px);
+        }
+
+        .hc-tag {
+            font-size: .64rem;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: .5rem;
+        }
+
+        .hc-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            line-height: 1.4;
+            margin-bottom: .35rem;
+        }
+
+        .hc-meta {
+            font-size: .73rem;
+            color: var(--muted);
+        }
+
+        .hc-img {
+            width: 100%;
+            height: 85px;
+            border-radius: 2px;
+            background: var(--warm);
+            margin-bottom: 1rem;
+        }
+
+        /* SECTION BASE */
+        section {
+            padding: 7rem 5vw;
+        }
+
+        .slabel {
+            font-size: .7rem;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .stitle {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 3.5vw, 3rem);
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: -.5px;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ABOUT */
+        #about {
+            background: var(--ink);
+            color: var(--cream);
+        }
+
+        #about .slabel {
+            color: #e8b49a;
+        }
+
+        .ag {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+            align-items: center;
+        }
+
+        .stitle.light {
+            color: var(--cream);
+        }
+
+        .abody {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: rgba(247, 244, 238, .65);
+        }
+
+        .astats {
+            display: flex;
+            gap: 3rem;
+            margin-top: 2.5rem;
+        }
+
+        .snum {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--cream);
+            line-height: 1;
+        }
+
+        .slbl {
+            font-size: .73rem;
+            color: rgba(247, 244, 238, .45);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-top: .3rem;
+        }
+
+        .aquote {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.65rem;
+            font-style: italic;
+            line-height: 1.5;
+            color: rgba(247, 244, 238, .8);
+            border-left: 3px solid var(--accent);
+            padding-left: 2rem;
+        }
+
+        /* CREATE */
+        #create {
+            background: var(--cream);
+        }
+
+        .cintro {
+            max-width: 580px;
+            margin-bottom: 4rem;
+        }
+
+        .cbody {
+            font-size: .97rem;
+            line-height: 1.75;
+            color: var(--muted);
+        }
+
+        .pgrid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            max-width: 1100px;
+        }
+
+        .pc {
+            background: var(--card);
+            border: 1px solid rgba(15, 13, 10, .08);
+            border-radius: 4px;
+            overflow: hidden;
+            transition: transform .35s, box-shadow .35s;
+        }
+
+        .pc:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 22px 50px rgba(15, 13, 10, .12);
+        }
+
+        .pthumb {
+            width: 100%;
+            height: 172px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pc:nth-child(1) .pthumb {
+            background: linear-gradient(135deg, #e8dfd0, #d4b8a0);
+        }
+
+        .pc:nth-child(2) .pthumb {
+            background: linear-gradient(135deg, #d0dce8, #a0bcd4);
+        }
+
+        .pc:nth-child(3) .pthumb {
+            background: linear-gradient(135deg, #e8d4d0, #d4a0a0);
+        }
+
+        .tlbl {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            font-size: .63rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            background: var(--ink);
+            color: var(--cream);
+            padding: .26rem .62rem;
+            border-radius: 2px;
+        }
+
+        .pbody {
+            padding: 1.5rem;
+        }
+
+        .ptag {
+            font-size: .66rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: .45rem;
+        }
+
+        .ptitle {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.08rem;
+            line-height: 1.4;
+            font-weight: 700;
+            margin-bottom: .45rem;
+        }
+
+        .pex {
+            font-size: .85rem;
+            line-height: 1.65;
+            color: var(--muted);
+            margin-bottom: 1.1rem;
+        }
+
+        .pfooter {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid rgba(15, 13, 10, .06);
+            padding-top: 1rem;
+            font-size: .75rem;
+            color: var(--muted);
+        }
+
+        .rlink {
+            font-size: .76rem;
+            font-weight: 500;
+            text-decoration: none;
+            color: var(--accent);
+            letter-spacing: .04em;
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+            transition: gap .2s;
+        }
+
+        .rlink:hover {
+            gap: .7rem;
+        }
+
+        /* SEARCH */
+        #search {
+            background: var(--ink);
+            color: var(--cream);
+        }
+
+        #search .slabel {
+            color: #e8b49a;
+        }
+
+        #search .stitle {
+            color: var(--cream);
+        }
+
+        .swrap {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .sbar {
+            display: flex;
+            max-width: 640px;
+            margin: 2.5rem 0 3rem;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(247, 244, 238, .18);
+            border-radius: 3px;
+            overflow: hidden;
+            transition: border-color .2s;
+        }
+
+        .sbar:focus-within {
+            border-color: rgba(201, 79, 42, .7);
+        }
+
+        #sinput {
+            flex: 1;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .97rem;
+            padding: .95rem 1.3rem;
+            background: transparent;
+            color: var(--cream);
+            border: none;
+            outline: none;
+        }
+
+        #sinput::placeholder {
+            color: rgba(247, 244, 238, .3);
+        }
+
+        .sbtn {
+            font-family: 'DM Sans', sans-serif;
+            font-size: .78rem;
+            font-weight: 500;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            background: var(--accent);
+            color: var(--cream);
+            border: none;
+            cursor: pointer;
+            padding: 0 1.8rem;
+            transition: background .2s;
+        }
+
+        .sbtn:hover {
+            background: #b03e1e;
+        }
+
+        .ftags {
+            display: flex;
+            gap: .65rem;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .ftag {
+            font-size: .72rem;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            font-weight: 500;
+            padding: .4rem 1rem;
+            border-radius: 2px;
+            cursor: pointer;
+            border: 1px solid rgba(247, 244, 238, .2);
+            color: rgba(247, 244, 238, .55);
+            background: transparent;
+            transition: all .2s;
+        }
+
+        .ftag:hover,
+        .ftag.on {
+            background: var(--accent);
+            color: var(--cream);
+            border-color: var(--accent);
+        }
+
+        .rgrid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .rc {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(247, 244, 238, .1);
+            border-radius: 4px;
+            padding: 1.35rem;
+            transition: background .25s, border-color .25s, transform .25s;
+            cursor: pointer;
+        }
+
+        .rc:hover {
+            background: rgba(255, 255, 255, .09);
+            border-color: rgba(201, 79, 42, .45);
+            transform: translateY(-4px);
+        }
+
+        .rcat {
+            font-size: .63rem;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: .45rem;
+        }
+
+        .rtitle {
+            font-family: 'Playfair Display', serif;
+            font-size: .98rem;
+            color: var(--cream);
+            line-height: 1.4;
+            margin-bottom: .38rem;
+        }
+
+        .rmeta {
+            font-size: .73rem;
+            color: rgba(247, 244, 238, .35);
+        }
+
+        .nores {
+            color: rgba(247, 244, 238, .4);
+            font-size: .92rem;
+            padding: 2rem 0;
+            display: none;
+        }
+
+        /* CONTACT */
+        #contact {
+            background: var(--warm);
+        }
+
+        .cwrap {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .cgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5rem;
+            align-items: start;
+        }
+
+        .cititle {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1.2rem;
+        }
+
+        .cibody {
+            font-size: .93rem;
+            line-height: 1.75;
+            color: var(--muted);
+            margin-bottom: 2rem;
+        }
+
+        .cdet {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            font-size: .86rem;
+            margin-bottom: 1rem;
+            color: var(--ink);
+        }
+
+        .cicon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--ink);
+            color: var(--cream);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .85rem;
+            flex-shrink: 0;
+        }
+
+        .form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.15rem;
+        }
+
+        .fg {
+            display: flex;
+            flex-direction: column;
+            gap: .38rem;
+        }
+
+        .flbl {
+            font-size: .7rem;
+            font-weight: 500;
+            letter-spacing: .09em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .fi,
+        .ft {
+            font-family: 'DM Sans', sans-serif;
+            font-size: .93rem;
+            padding: .78rem 1rem;
+            border: 1.5px solid rgba(15, 13, 10, .15);
+            border-radius: 2px;
+            background: var(--cream);
+            color: var(--ink);
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .fi:focus,
+        .ft:focus {
+            border-color: var(--ink);
+            box-shadow: 0 0 0 3px rgba(15, 13, 10, .06);
+        }
+
+        .ft {
+            resize: vertical;
+            min-height: 115px;
+        }
+
+        .fbtn {
+            align-self: flex-start;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .83rem;
+            font-weight: 500;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border: none;
+            color: var(--cream);
+            background: var(--ink);
+            padding: .82rem 2.2rem;
+            border-radius: 2px;
+            transition: background .2s, transform .15s;
+        }
+
+        .fbtn:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .fsuccess {
+            display: none;
+            padding: .9rem 1.2rem;
+            background: rgba(15, 13, 10, .06);
+            border-left: 3px solid var(--accent);
+            border-radius: 2px;
+            font-size: .88rem;
+            color: var(--ink);
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--ink);
+            color: rgba(247, 244, 238, .4);
+            padding: 2.5rem 5vw;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: .78rem;
+        }
+
+        footer .logo {
+            font-size: 1.1rem;
+            color: var(--cream);
+        }
+
+        .flinks a {
+            color: rgba(247, 244, 238, .4);
+            text-decoration: none;
+            margin-left: 1.5rem;
+            font-size: .76rem;
+            letter-spacing: .04em;
+            transition: color .2s;
+        }
+
+        .flinks a:hover {
+            color: var(--cream);
+        }
+
+        @media(max-width:800px) {
+
+            .hero-grid,
+            .ag,
+            .cgrid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-visual {
+                display: none;
+            }
+
+            .pgrid,
+            .rgrid {
+                grid-template-columns: 1fr;
+            }
+
+            .aquote {
+                margin-top: 2rem;
+            }
+
+            .astats {
+                gap: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a class="logo" href="#home">Ink<span>flow</span></a>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#create">Create</a></li>
+            <li><a href="#search">Search</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <a class="nav-cta" href="#create">Read Blog</a>
+    </nav>
+
+    <!-- HERO -->
+    <section id="home">
+        <div class="hero-bg"></div>
+        <div class="hero-grid">
+            <div class="hero-text">
+                <p class="eyebrow">✦ Welcome to Inkflow</p>
+                <h1 class="hero-title">Words that<br><em>move</em> you</h1>
+                <p class="hero-sub">A creative space for stories, ideas, and perspectives — thoughtfully written,
+                    beautifully presented.</p>
+                <div class="btns">
+                    <a class="btn-p" href="#create">Explore Posts →</a>
+                    <a class="btn-g" href="#about">Our Story</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="stack">
+                    <div class="hc">
+                        <div class="hc-img"></div>
+                        <p class="hc-tag">Design</p>
+                        <p class="hc-title">The aesthetics of calm</p>
+                        <p class="hc-meta">5 min · Mar 2025</p>
+                    </div>
+                    <div class="hc">
+                        <div class="hc-img"  style="background:linear-gradient(135deg,#d0dce8,#a0bcd4);"><img src="" alt=""></div>
+                        <p class="hc-tag">Technology</p>
+                        <p class="hc-title">Building with intention</p>
+                        <p class="hc-meta">8 min · Apr 2025</p>
+                    </div>
+                    <div class="hc">
+                        <div class="hc-img"></div>
+                        <p class="hc-tag">Culture</p>
+                        <p class="hc-title">What silence teaches us</p>
+                        <p class="hc-meta">6 min · Apr 2025</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+        <div class="ag">
+            <div>
+                <p class="slabel reveal">About Inkflow</p>
+                <h2 class="stitle light reveal d1">A blog built on curiosity &amp; craft</h2>
+                <p class="abody reveal d2">Inkflow was born from a simple belief: great writing changes how you see the
+                    world. We cover design, technology, culture, and the quiet intersections between them — for readers
+                    who think deeply and live intentionally.</p>
+                <div class="astats reveal d3">
+                    <div>
+                        <div class="snum">240+</div>
+                        <div class="slbl">Articles</div>
+                    </div>
+                    <div>
+                        <div class="snum">18k</div>
+                        <div class="slbl">Readers</div>
+                    </div>
+                    <div>
+                        <div class="snum">5 yrs</div>
+                        <div class="slbl">Publishing</div>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal d2">
+                <blockquote class="aquote">"The best ideas live at the edge of what we understand."</blockquote>
+            </div>
+        </div>
+    </section>
+
+    <!-- CREATE -->
+    <section id="create">
+        <div class="cintro reveal">
+            <p class="slabel">Latest Posts</p>
+            <h2 class="stitle">Fresh from the press</h2>
+            <p class="cbody">Hand-picked stories across design, tech, and culture — written to inform, inspire, and
+                occasionally unsettle your assumptions.</p>
+        </div>
+        <div class="pgrid">
+            <div class="pc reveal d1">
+                <div class="pthumb"><span class="tlbl">Design</span></div>
+                <div class="pbody">
+                    <p class="ptag">Design · 5 min</p>
+                    <h3 class="ptitle">The aesthetics of calm in a noisy world</h3>
+                    <p class="pex">How restraint and negative space are reshaping visual culture — and why less has
+                        never felt like more.</p>
+                    <div class="pfooter"><span>Apr 18, 2025</span><a class="rlink" href="#">Read →</a></div>
+                </div>
+            </div>
+            <div class="pc reveal d2">
+                <div class="pthumb"><span class="tlbl">Technology</span></div>
+                <div class="pbody">
+                    <p class="ptag">Tech · 8 min</p>
+                    <h3 class="ptitle">Building with intention: the slow-software movement</h3>
+                    <p class="pex">A growing group of developers are rejecting the move-fast ethos in favour of
+                        something more considered.</p>
+                    <div class="pfooter"><span>Apr 11, 2025</span><a class="rlink" href="#">Read →</a></div>
+                </div>
+            </div>
+            <div class="pc reveal d3">
+                <div class="pthumb"><span class="tlbl">Culture</span></div>
+                <div class="pbody">
+                    <p class="ptag">Culture · 6 min</p>
+                    <h3 class="ptitle">What silence teaches us about creativity</h3>
+                    <p class="pex">The counterintuitive case for doing nothing — and why the most productive people
+                        protect their quiet hours.</p>
+                    <div class="pfooter"><span>Apr 5, 2025</span><a class="rlink" href="#">Read →</a></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEARCH -->
+    <section id="search">
+        <div class="swrap">
+            <p class="slabel reveal">Explore</p>
+            <h2 class="stitle reveal d1">Find your next read</h2>
+            <div class="sbar reveal d2">
+                <input id="sinput" type="text" placeholder="Search articles, topics, ideas…" autocomplete="off" />
+                <button class="sbtn" onclick="doSearch()">Search</button>
+            </div>
+            <div class="ftags reveal d3">
+                <button class="ftag on" onclick="setFilter(this,'all')">All</button>
+                <button class="ftag" onclick="setFilter(this,'design')">Design</button>
+                <button class="ftag" onclick="setFilter(this,'tech')">Technology</button>
+                <button class="ftag" onclick="setFilter(this,'culture')">Culture</button>
+                <button class="ftag" onclick="setFilter(this,'writing')">Writing</button>
+                <button class="ftag" onclick="setFilter(this,'productivity')">Productivity</button>
+            </div>
+            <div class="rgrid" id="rgrid"></div>
+            <p class="nores" id="nores">No articles found. Try a different keyword or category.</p>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+        <div class="cwrap">
+            <div class="cgrid">
+                <div>
+                    <p class="slabel reveal">Get in Touch</p>
+                    <h2 class="cititle reveal d1">Let's start a conversation</h2>
+                    <p class="cibody reveal d2">Have a story pitch, collaboration idea, or just want to say hello? We'd
+                        love to hear from you.</p>
+                    <div class="reveal d2">
+                        <div class="cdet">
+                            <div class="cicon">✉</div><span>hello@inkflow.blog</span>
+                        </div>
+                        <div class="cdet">
+                            <div class="cicon">📍</div><span>Mumbai, India</span>
+                        </div>
+                        <div class="cdet">
+                            <div class="cicon">🕐</div><span>Mon–Fri, 10am–6pm IST</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="reveal d2">
+                    <form class="form" onsubmit="submitForm(event)">
+                        <div class="fg"><label class="flbl">Name</label><input class="fi" type="text"
+                                placeholder="Your name" required /></div>
+                        <div class="fg"><label class="flbl">Email</label><input class="fi" type="email"
+                                placeholder="you@email.com" required /></div>
+                        <div class="fg"><label class="flbl">Subject</label><input class="fi" type="text"
+                                placeholder="What's it about?" /></div>
+                        <div class="fg"><label class="flbl">Message</label><textarea class="ft"
+                                placeholder="Tell us what's on your mind…" required></textarea></div>
+                        <button class="fbtn" type="submit">Send Message →</button>
+                        <div class="fsuccess" id="fsuccess">✓ Message sent! We'll get back to you within 2 business
+                            days.</div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <a class="logo" href="#home">Ink<span style="color:var(--accent)">flow</span></a>
+        <span>© 2025 Inkflow. All rights reserved.</span>
+        <div class="flinks">
+            <a href="#home">Home</a><a href="#about">About</a><a href="#search">Search</a><a href="#contact">Contact</a>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll reveal
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); obs.unobserve(e.target); } });
+        }, { threshold: .1 });
+        document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+        // Search data
+        const articles = [
+            { title: "The aesthetics of calm in a noisy world", cat: "design", tag: "Design", date: "Apr 18" },
+            { title: "Building with intention: the slow-software movement", cat: "tech", tag: "Technology", date: "Apr 11" },
+            { title: "What silence teaches us about creativity", cat: "culture", tag: "Culture", date: "Apr 5" },
+            { title: "Typography as voice: choosing fonts with purpose", cat: "design", tag: "Design", date: "Mar 29" },
+            { title: "The writer's toolkit: tools that get out of the way", cat: "writing", tag: "Writing", date: "Mar 22" },
+            { title: "Deep work in a distracted world", cat: "productivity", tag: "Productivity", date: "Mar 15" },
+            { title: "Open source and the art of giving away your work", cat: "tech", tag: "Technology", date: "Mar 9" },
+            { title: "How storytelling shapes culture", cat: "culture", tag: "Culture", date: "Mar 2" },
+            { title: "Morning rituals of prolific creators", cat: "productivity", tag: "Productivity", date: "Feb 24" },
+        ];
+
+        let activeF = 'all';
+
+        function renderResults(items) {
+            const g = document.getElementById('rgrid');
+            const n = document.getElementById('nores');
+            g.innerHTML = '';
+            if (!items.length) { n.style.display = 'block'; return; }
+            n.style.display = 'none';
+            items.forEach((a, i) => {
+                const c = document.createElement('div');
+                c.className = 'rc';
+                c.innerHTML = `<p class="rcat">${a.tag}</p><p class="rtitle">${a.title}</p><p class="rmeta">${a.date} · 5 min read</p>`;
+                c.style.cssText = 'opacity:0;transform:translateY(16px);';
+                g.appendChild(c);
+                setTimeout(() => { c.style.transition = 'opacity .4s ease,transform .4s ease'; c.style.opacity = 1; c.style.transform = 'translateY(0)'; }, i * 65);
+            });
+        }
+
+        function doSearch() {
+            const q = document.getElementById('sinput').value.toLowerCase().trim();
+            let r = articles;
+            if (activeF !== 'all') r = r.filter(a => a.cat === activeF);
+            if (q) r = r.filter(a => a.title.toLowerCase().includes(q) || a.tag.toLowerCase().includes(q));
+            renderResults(r);
+        }
+
+        function setFilter(btn, cat) {
+            document.querySelectorAll('.ftag').forEach(b => b.classList.remove('on'));
+            btn.classList.add('on');
+            activeF = cat;
+            doSearch();
+        }
+
+        document.getElementById('sinput').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+        renderResults(articles);
+
+        // Contact form
+        function submitForm(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('.fbtn');
+            btn.textContent = 'Sending…'; btn.disabled = true;
+            setTimeout(() => {
+                document.getElementById('fsuccess').style.display = 'block';
+                btn.style.display = 'none';
+                e.target.querySelectorAll('input,textarea').forEach(i => { i.value = ''; i.disabled = true; });
+            }, 1200);
+        }
+    </script>
+</body>
+
+</html> 
